@@ -1,0 +1,649 @@
+import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { X, Volume2, Loader2, RotateCcw } from "lucide-react";
+
+/* ---------------------------------------------------------
+   CONTENT — IELTS Reading Test 8, Passages 1–3
+--------------------------------------------------------- */
+const PASSAGES = [
+  {
+    tag: "BÀI 1",
+    title: "Deep sea discovery",
+    subtitle: "Recent research has provided new insights into how fish communicate",
+    paragraphs: [
+      { label: "A", text: "Nico Michiels is an ecologist from the University of Tubingen in Germany who spends part of each year in Egypt, where he dives in the Red Sea, observing fish life and gathering data on its coral reefs. In September 2007 he decided to find out how far red light could penetrate the ocean depths. Seawater absorbs different colours at different depths, and as an experienced diver, Michiels was aware that red light is extinguished not far below the surface whereas blue-green light penetrates deeper. To find out the depth at which red disappeared in this particular ocean, however, he attached a special plastic filter to his dive mask which was designed to block out all colours except red. Then he began to descend. In theory, once he reached about 15 metres, he should have been plunged into darkness. Instead, something totally unexpected happened. Sure enough, 20 metres down it was as dark as night. 'All the fish disappeared. With no light from the surface, they were effectively black and had become invisible,' he says. But it didn't stay black for long. Then I saw a group of goby fish with bright red eyes lit up against the background. After that red spots began to show up all over the reef.'" },
+      { label: "B", text: "Even with the red filter removed, Michiels could pick them out without much trouble once his eyes grew accustomed to the gloom. It seems strange that no diver or researcher had spotted all this red before, but as Michiels points out, no one saw it because no one expected to see it. On that one dive Michiels discovered three fish species with prominent red markings, and has found many others since." },
+      { label: "C", text: "But how can fish appear red where there's no red light? Ordinary red pigments look red because they reflect red light while absorbing all other wavelengths. At 20 metres down, there had to be some other explanation for the red Michiels was seeing. He suspected fluorescence. Fluorescent pigments behave differently from ordinary ones: they receive incoming light of one wavelength, for example blue, and emit light of a longer wavelength, in this case red. On the reef in the Red Sea during daytime, the most likely explanation was that the predominantly blue and green wavelengths at depth triggered the emission of fluorescent red in the fish." },
+      { label: "D", text: "With only a week left in Egypt, and lacking the equipment to confirm that the fish were fluorescent, Michiels photographed as many of them as he could. Then once back in Germany, he bought an assortment of tropical fish and installed them in his lab. Here he confirmed that the fish did indeed fluoresce. In most of the fish he looked at, the fluorescence could be traced to specialised pigment cells that lie in the skin beneath the scales. These cells contain 'guanine crystals', which scatter light to give fish their silvery sheen. However, Michiels says they are still not sure exactly what is fluorescing. 'It's not the crystals themselves. It's probably a fluorescent protein built into the crystals, and we have a suspicion that it might be made by bacteria.'" },
+      { label: "E", text: "Intrigued, Michiels began a systematic search for red fluorescence in reef fish. He and his colleagues, Nils Anthes and Dennis Sprenger, have identified some 50 species with red fluorescence. The most common markings tend to be on the body towards the head and to a lesser extent around the eyes, and then the fins. To Michiels, the distribution of these markings is one of the strongest indications that red fluorescence has a very particular function: communication with other members of the species. According to several recent studies, a whole range of animals employ fluorescence as a natural highlighter to boost the visibility of body parts they use to signal, for example to ward off enemies. In reef fish, the red tends to be confined to parts of the body used to signal, suggesting these markings serve a similar function. But instead of highlighting an existing colour, the fluorescence gives the fish a colour that otherwise wouldn't exist. For example, fish commonly use eye rings to signal that they are present and their direction of gaze, and Michiels suspects that red-eyed gobies use signals to indicate their location and keep their group together." },
+      { label: "F", text: "Red light, whatever its source, doesn't travel far through water, which suggests signals are intended to be private, seen only by nearby fish of the right species. There are several lines of evidence to support this, says Michiels. And closely related species do not have completely identical markings, which suggests they might be important in species recognition." },
+      { label: "G", text: "Michiels suspects red fluorescence has another important role for some reef fish: helping them blend in. During his first dive with the red filter, he noticed corals glow a dark but faint red too. Against this irregular red background, a fish that glows red all over would be hard to distinguish. More compelling for Michiels is the case of the scorpionfish, which lies perfectly still until food swims past which it then sucks in." },
+      { label: "H", text: "Yet if red plays any part in a fish's life then it must be able to see it. Fish that live in a world dominated by blue-green light are assumed to have eyes tuned to those wavelengths, and most marine fish that have been studied are thought incapable of seeing red. One exception is the seahorse, whose eyes are sensitive to red. As for the other fish, it remains to be seen." },
+    ],
+  },
+  {
+    tag: "BÀI 2",
+    title: "Jellyfish – The Dominant Species",
+    subtitle: "",
+    paragraphs: [
+      { label: "A", text: "Jellyfish have become the curse of beach holidays, permeating every ocean on the globe, thriving in the Arctic and the tropics. In an ever-changing world where other species struggle to endure, jellyfish populations are on the rise.\n\nTo the untrained eye, these creatures drift aimlessly on the oceans' currents and appear benign. In addition, they lack sharp claws, piercing teeth or even a brain. Despite this, they are armed with an amazing arsenal of weapons, especially the stinging power of their tentacles. As a result, jellyfish are among the most-feared, least-understood creatures in the seas." },
+      { label: "B", text: "According to Dr Monty Graham, a jellyfish scientist at the University of South Alabama, US, 'Jellyfish are a pretty good group of animals to track coastal ecosystems. When you start to see jellyfish numbers grow, that usually indicates a stressed system.' While populations appear to be down this year, Dr Graham sees 'a statistically solid increase' over the longer term.\n\nThis increase first gained attention in the 1980s when a huge number of jellyfish, Atlantic Ocean natives named Mnemiopsis leidyi, devastated the Black Sea, an ecosystem already weakened by overfishing of anchovies. Scientists believe that this species of jellyfish came in on the bottom of a ship and then rapidly multiplied, feeding on anchovy eggs and the plankton that young fish rely on." },
+      { label: "C", text: "Dense jellyfish aggregations can be a natural feature of healthy ocean ecosystems, but a clear picture is now emerging of more severe and frequent jellyfish outbreaks worldwide. Dr Anthony Richardson, from the University of Queensland, Australia, explains that once jellyfish gain a foothold, if conditions are right they can establish a massive population at the expense of other ocean life. The problem is that parts of the ocean might switch from being dominated by fish to being dominated by jellyfish." },
+      { label: "D", text: "A study done by Richardson and his colleagues explores the causes behind jellyfish infestation, and the need for swift, decisive action to stem jellyfish takeover. Jellyfish outbreaks are linked directly to human actions, including overfishing, the input of fertilizer and sewage into the ocean, and climate change.\n\nOverfishing has removed fish from marine ecosystems at astounding rates. According to Richardson, this has made it possible for jellyfish to take their place. 'This is because small fish appear to keep jellyfish in check by predation (on jellyfish when they are very small) and competition (when feeding). So, once we remove fish, jellyfish can proliferate.'\n\nEutrophication is another human-caused change in the ocean that has likely contributed to jellyfish explosions. Eutrophication is an increase of nitrogen and phosphorus in the ocean, largely caused by fertilizer and waste run-off. This leads to algae blooms, which lower oxygen in the marine ecosystem, creating so-called 'dead zones', which have been increasing dramatically around the world. According to Richardson, these low-oxygen waters give jellyfish the advantage. 'Fish avoid low-oxygen waters but jellyfish, having lower oxygen demands, not only survive but can thrive in these conditions as there is less predation and competition from fish.'" },
+      { label: "E", text: "Furthermore, Richardson and his colleagues speculate that climate change may expand the traditional geographical range of jellyfish. 'As water warms, tropical species are moving towards the poles. Many venomous jellyfish species are tropical and could move into more densely populated subtropical and temperate regions.'" },
+      { label: "F", text: "Once jellyfish appear en masse in an ecosystem they can make it very difficult for fish to stage a comeback. By feeding on fish, the jellyfish successfully prevent fish from returning to their normal population numbers, says Richardson. 'One can thus think of two alternate states with each being stable: one dominated by fish and the other by jellyfish. Unfortunately, where there is a jellyfish-dominated state then this does not support the nutritional needs of other fish, marine mammals, and seabirds.' In other words an ecosystem that loses fish also loses the species that depend on fish for survival.\n\nThis state has been defined as a 'monoculture of jellyfish', an apt analogy since the situation shares similarities with other monocultures. When the rich biodiversity of tropical forests is replaced by plantations growing a single species of tree, an area of rich variety becomes a desert in terms of biodiversity, as do ocean ecosystems when jellyfish become the dominant species.\n\nOne result of large jellyfish populations is the economic effect it has had on the fishing industry. In the Gulf of Mexico, shrimp fishermen are struggling with a jellyfish boom that fills nets, causing them to break and resulting in millions of dollars in losses." },
+      { label: "G", text: "Experts say that a greater understanding of jellyfish, including their ideal water temperature and feeding habits, is necessary to determine with certainty what is causing the recent massive invasion, and to come up with ways to combat it.\n\nDue to the difficulty of turning ecosystems around once jellyfish have become dominant, Richardson and his colleagues propose focusing on 'prevention rather than cure'. They recommend a halt to overfishing small fish that are vital to keeping jellyfish in check, reducing the amount of fertilizer and sewage running off into the oceans, and finally, if possible, confronting climate change." },
+    ],
+  },
+  {
+    tag: "BÀI 3",
+    title: "The New Zealand writer Margaret Mahy",
+    subtitle: "",
+    paragraphs: [
+      { label: null, text: "In a career spanning some fifty years, Margaret Mahy has come to occupy a unique place in New Zealand writing with innovative fiction and original characterisation. In our solidly realist tradition, the linguistic fireworks of Mahy's children's fiction and the explorations of human behaviour at the heart of her supernatural teenage fiction stand gloriously alone. Mahy's clearest heir, I have always thought, is Elizabeth Knox—and maybe the true inheritance there is sheer singularity. Just as there is no one else like Knox in New Zealand writing, Mahy, too, has ventured into imaginative territory unknown to other local writers. So it was with great pleasure that I visited Mahy recently at her Governor's Bay home to talk about her new book. As with all journalists, she is generous to a fault with her time and attention; and, as always—despite her careful consideration of questions and thoughtful answers—I'm reminded she isn't truly comfortable making herself or her life the heart of any conversation." },
+      { label: null, text: "Certainly, any consideration of the style of Mahy's novels and picture books throws up some irresistible theories. As a writer committed to supporting herself through her art, she has seldom had the time for formal research. Rather, it has been a matter of going out and finding inspiration from her immediate environment: the writing on the side of a bus; a spelling mistake in a note to herself; the similarity between a cat and a fur hat. But despite these sometimes mundane origins, the settings for her stories are delightfully varied, as these books celebrate the dramatic plot twists and unpredictability of adventures on the high seas or in Antarctica, and also in quite unassuming places like the library or even down the back of a chair at home." },
+      { label: null, text: "Mahy has a lifelong affection for characters who are agents of upheaval and disturbance. Her junior and picture books are peppered with pirates, robbers and lions, though they appear alongside librarians, mothers and children, working against comfortable stereotype. Her fictions often have at their heart a young adult burdened with special powers, such as the ability to cast spells in order to transform their world in supernatural and fantastical ways. Another common feature is that, while the conclusions of her tales are usually predictable, they leave the reader feeling absolutely complete, the moral questions resulting from our hero's powers having been resolved." },
+      { label: null, text: "Many of these themes can be found in her new novel, The Magician of Hoad. The book was begun more than 15 years ago and envisioned as an 'entire' fantasy—one set in a fully imagined world with detailed history and complex tribal inter-relationships, a classical hero quest at its heart. The story ballooned at one point to 800 pages and has been through at least two substantial rewrites. Now half its original size, it is a fascinating read—an adventure, a romance, and a gold mine of Mahy literary preoccupations." },
+      { label: null, text: "The other splendid Mahy publication this year is a re-issue of Bubble Trouble in a newly illustrated edition. This tongue-twister tale first appeared in 1991, was included in 100 New Zealand Poems (1993) and has been recited by Mahy at countless private and public functions. Perhaps more than any other work, Bubble Trouble is the Mahy that New Zealand children and their parents know so well, the rollicking story of a clown who serves up a joyous torrent of word play and unexpected rhyme." },
+      { label: null, text: "Those connections are four or five deep now. I read The Lion in the Meadow in the School Journal in the late 1960s; my stepdaughter listened to The Boy Who Was Followed Home over and over in the 1970s; my own children sat very still mouthing The Great White Man-Eating Shark in the 80s and 90s; now in the 21st century, my grandchildren have heard Down the Dragon's Tongue, A Summery Saturday Morning and Dashing Dog many times." },
+      { label: null, text: "Of course, readers are important to any working writer, but Mahy's espousal of the act of reading goes beyond that: a book is not properly finished, she has often said, until it has been read, because a reader brings something important to the book. So, doubtless out of need to build a market—she's not ignorant of her popularity—but also out of genuine care for that other dynamic part of the author-reader relationship, Mahy has, until recently, kept up a punishing schedule of public appearances." },
+      { label: null, text: "Private conversation with Mahy has always been a wild ride—marvellous, in the true sense of the word, the product of a hungry head and an infinite capacity to be astonished. She races away at one stage to consult an encyclopaedia for L.M. Montgomery's date of death, and speculates about the 'real' Montgomery, creator of the ever-popular Anne of Green Gables. Although I'd come to talk about her new book, I couldn't help but be captivated by her infectious curiosity." },
+      { label: null, text: "A few years ago, the writer David Hill told a funny story. Though his writing was, he often conceded, very different from Mahy's, he had been affected by her peculiarly alert way of looking at the world, particularly the mad, slippery life of language. Once, Hill said, in a motel room, a sign on a door caught his eye: 'This door is alarmed.' Mahy would like that, thought Hill. She would enjoy the comedy just below the surface of the formal warning; she would leap immediately to the possibilities for story and language play: 'Yes, and this window is concerned, this light fitting is intimidated.' His story was a wonderful comment on Mahy's vision." },
+    ],
+  },
+];
+
+/* ---------------------------------------------------------
+   TEXT HELPERS
+--------------------------------------------------------- */
+const ABBREVS = new Set(["Dr", "Mr", "Mrs", "Ms", "St", "Prof", "vs", "etc", "L", "M", "US", "UK", "No"]);
+
+function splitSentences(paragraphText) {
+  const blocks = paragraphText.split("\n\n");
+  const out = [];
+  blocks.forEach((block) => {
+    const rough = block.match(/[^.!?]+[.!?]+(\s+|$)|[^.!?]+$/g) || [block];
+    let buffer = "";
+    rough.forEach((seg) => {
+      buffer += seg;
+      const trimmed = seg.trim();
+      const m = trimmed.match(/([A-Za-z]+)[.!?]+['")]*$/);
+      const lastWord = m ? m[1] : "";
+      if (ABBREVS.has(lastWord) || trimmed.length < 4) return;
+      out.push(buffer.trim());
+      buffer = "";
+    });
+    if (buffer.trim()) out.push(buffer.trim());
+  });
+  return out;
+}
+
+function tokenize(sentence) {
+  return sentence
+    .split(/([A-Za-z][A-Za-z''\-]*)/)
+    .filter((t) => t !== "")
+    .map((t) => ({ type: /^[A-Za-z]/.test(t) ? "word" : "text", value: t }));
+}
+
+function highlightWordInSentence(sentence, word) {
+  const parts = sentence.split(new RegExp(`(${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "i"));
+  return parts.map((p, i) =>
+    p.toLowerCase() === word.toLowerCase() ? (
+      <mark key={i} className="rx-mark">{p}</mark>
+    ) : (
+      <React.Fragment key={i}>{p}</React.Fragment>
+    )
+  );
+}
+
+function pickEnglishVoice() {
+  try {
+    const voices = window.speechSynthesis.getVoices() || [];
+    // Prefer a real British English voice (matches the IPA style shown, e.g. Anh-Anh)
+    const gb = voices.filter((v) => v.lang === "en-GB");
+    const preferredNames = ["Daniel", "Google UK English Male", "Google UK English Female", "Kate", "Serena", "Arthur"];
+    const named = gb.find((v) => preferredNames.some((n) => v.name.includes(n)));
+    if (named) return named;
+    if (gb.length) return gb[0];
+    // Fallback to any English voice
+    const anyEn = voices.find((v) => v.lang && v.lang.startsWith("en"));
+    return anyEn || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+let _voicesReady = false;
+function ensureVoicesLoaded(cb) {
+  if (!window.speechSynthesis) return;
+  const voices = window.speechSynthesis.getVoices();
+  if (voices && voices.length) {
+    _voicesReady = true;
+    cb();
+    return;
+  }
+  if (!_voicesReady) {
+    window.speechSynthesis.onvoiceschanged = () => {
+      _voicesReady = true;
+      cb();
+    };
+  }
+}
+
+function speak(text) {
+  try {
+    if (!window.speechSynthesis || !text) return;
+    const run = () => {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const voice = pickEnglishVoice();
+      if (voice) {
+        u.voice = voice;
+        u.lang = voice.lang;
+      } else {
+        u.lang = "en-GB";
+      }
+      u.rate = 0.9;
+      u.pitch = 1;
+      window.speechSynthesis.speak(u);
+    };
+    ensureVoicesLoaded(run);
+    run();
+  } catch (e) {
+    /* no-op */
+  }
+}
+
+/* ---------------------------------------------------------
+   MAIN APP
+--------------------------------------------------------- */
+export default function ReadingExplorer() {
+  const [activePassage, setActivePassage] = useState(0);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [selected, setSelected] = useState(null); // { word, sentence, key }
+  const [cache, setCache] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const scrollRef = useRef(null);
+
+  useEffect(() => {
+    const linkId = "rx-fonts";
+    if (!document.getElementById(linkId)) {
+      const link = document.createElement("link");
+      link.id = linkId;
+      link.rel = "stylesheet";
+      link.href =
+        "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Space+Mono:wght@400;700&display=swap";
+      document.head.appendChild(link);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTo({ top: 0, behavior: "auto" });
+    setSheetOpen(false);
+  }, [activePassage]);
+
+  const structure = useMemo(() => {
+    return PASSAGES[activePassage].paragraphs.map((para, pIdx) => ({
+      label: para.label,
+      sentences: splitSentences(para.text).map((s, sIdx) => ({
+        text: s,
+        key: `${activePassage}-${pIdx}-${sIdx}`,
+        tokens: tokenize(s),
+      })),
+    }));
+  }, [activePassage]);
+
+  const fetchWordInfo = useCallback(async (word, sentence, passageTitle) => {
+    const prompt = `Bạn là một trợ lý học từ vựng tiếng Anh cho người Việt đang luyện IELTS Reading.
+Từ được chọn: "${word}"
+Câu chứa từ đó (trích từ bài đọc "${passageTitle}"): "${sentence}"
+
+Hãy trả lời DUY NHẤT một đối tượng JSON hợp lệ, không kèm markdown, không giải thích gì thêm, đúng theo cấu trúc sau:
+{
+  "word": "dạng gốc/từ điển của từ",
+  "ipa": "phiên âm IPA kiểu Anh-Anh, ví dụ /ˈeɡzɑːmpl/",
+  "part_of_speech": "từ loại, viết bằng tiếng Việt ví dụ: danh từ, động từ, tính từ, trạng từ, giới từ, liên từ",
+  "meaning_vi": "nghĩa tiếng Việt của từ ĐÚNG với ngữ cảnh câu trên, ngắn gọn",
+  "meaning_en_short": "định nghĩa tiếng Anh ngắn gọn, đơn giản, phù hợp ngữ cảnh",
+  "synonyms": ["2 đến 4 từ đồng nghĩa tiếng Anh phù hợp với nghĩa trong ngữ cảnh này"],
+  "example_en": "một câu ví dụ tiếng Anh MỚI (khác câu đã cho) sử dụng từ này đúng nghĩa ngữ cảnh",
+  "example_vi": "bản dịch tiếng Việt của câu ví dụ trên",
+  "sentence_translation_vi": "bản dịch tiếng Việt tự nhiên của TOÀN BỘ câu ngữ cảnh đã cho ở trên",
+  "grammar_note_vi": "giải thích ngắn gọn (2-4 câu) bằng tiếng Việt về cấu trúc ngữ pháp của câu ngữ cảnh và vai trò/chức năng ngữ pháp của từ được chọn trong câu đó"
+}`;
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }],
+      }),
+    });
+    if (!res.ok) throw new Error("Request failed");
+    const data = await res.json();
+    const textBlock = (data.content || []).find((b) => b.type === "text");
+    const raw = textBlock ? textBlock.text : "";
+    const clean = raw.replace(/```json|```/g, "").trim();
+    return JSON.parse(clean);
+  }, []);
+
+  const handleWordClick = useCallback(
+    async (word, sentenceText) => {
+      const cleanWord = word.replace(/['’]s?$/i, "").length >= 2 ? word : word;
+      const cacheKey = `${sentenceText}::${cleanWord.toLowerCase()}`;
+      setSelected({ word: cleanWord, sentence: sentenceText, key: cacheKey });
+      setSheetOpen(true);
+      setErrorMsg("");
+      if (cache[cacheKey]) return;
+      setLoading(true);
+      try {
+        const info = await fetchWordInfo(cleanWord, sentenceText, PASSAGES[activePassage].title);
+        setCache((prev) => ({ ...prev, [cacheKey]: info }));
+      } catch (e) {
+        setErrorMsg("Không lấy được dữ liệu. Hãy thử lại.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [cache, fetchWordInfo, activePassage]
+  );
+
+  const retry = () => {
+    if (selected) handleWordClick(selected.word, selected.sentence);
+  };
+
+  const currentData = selected ? cache[selected.key] : null;
+
+  return (
+    <div className="rx-root">
+      <style>{CSS}</style>
+
+      <header className="rx-header">
+        <div className="rx-header-top">
+          <span className="rx-brand-mark">◍</span>
+          <div>
+            <div className="rx-brand">SỔ TAY LẶN CHỮ</div>
+            <div className="rx-brand-sub">chạm vào một từ để soi nghĩa</div>
+          </div>
+        </div>
+        <div className="rx-tabs">
+          {PASSAGES.map((p, i) => (
+            <button
+              key={i}
+              className={`rx-tab ${i === activePassage ? "rx-tab-active" : ""}`}
+              onClick={() => setActivePassage(i)}
+            >
+              <span className="rx-tab-tag">{p.tag}</span>
+              <span className="rx-tab-title">{p.title}</span>
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <main className="rx-scroll" ref={scrollRef}>
+        <article className="rx-page">
+          <h1 className="rx-title">{PASSAGES[activePassage].title}</h1>
+          {PASSAGES[activePassage].subtitle && (
+            <p className="rx-subtitle">{PASSAGES[activePassage].subtitle}</p>
+          )}
+          <div className="rx-depth-rule">
+            <span />— {String(activePassage + 1).padStart(2, "0")} / {String(PASSAGES.length).padStart(2, "0")} —<span />
+          </div>
+
+          {structure.map((para, pIdx) => (
+            <p className="rx-para" key={pIdx}>
+              {para.label && <span className="rx-label">{para.label}</span>}
+              {para.sentences.map((sent) => (
+                <span key={sent.key}>
+                  {sent.tokens.map((tok, tIdx) =>
+                    tok.type === "word" ? (
+                      <span
+                        key={tIdx}
+                        className={`rx-word ${
+                          selected && selected.sentence === sent.text && selected.word.toLowerCase() === tok.value.toLowerCase()
+                            ? "rx-word-active"
+                            : ""
+                        }`}
+                        onClick={() => handleWordClick(tok.value, sent.text)}
+                      >
+                        {tok.value}
+                      </span>
+                    ) : (
+                      <React.Fragment key={tIdx}>{tok.value}</React.Fragment>
+                    )
+                  )}
+                </span>
+              ))}
+            </p>
+          ))}
+        </article>
+      </main>
+
+      {sheetOpen && <div className="rx-scrim" onClick={() => setSheetOpen(false)} />}
+
+      <div className={`rx-sheet ${sheetOpen ? "rx-sheet-open" : ""}`}>
+        <div className="rx-sheet-handle" />
+        <button className="rx-sheet-close" onClick={() => setSheetOpen(false)}>
+          <X size={18} />
+        </button>
+
+        {selected && (
+          <div className="rx-sheet-body">
+            <div className="rx-sheet-headword">
+              <h2>{selected.word}</h2>
+              <button className="rx-speak-btn" onClick={() => speak(currentData?.word || selected.word)} title="Phát âm">
+                <Volume2 size={16} />
+              </button>
+              {currentData?.ipa && <span className="rx-ipa">{currentData.ipa}</span>}
+              {currentData?.part_of_speech && <span className="rx-pos">{currentData.part_of_speech}</span>}
+            </div>
+
+            {loading && (
+              <div className="rx-loading">
+                <span className="rx-ping" />
+                <span className="rx-ping" style={{ animationDelay: "0.2s" }} />
+                <span className="rx-ping" style={{ animationDelay: "0.4s" }} />
+                <span className="rx-loading-text">đang dò tín hiệu…</span>
+              </div>
+            )}
+
+            {!loading && errorMsg && (
+              <div className="rx-error">
+                <p>{errorMsg}</p>
+                <button className="rx-retry" onClick={retry}>
+                  <RotateCcw size={14} /> Thử lại
+                </button>
+              </div>
+            )}
+
+            {!loading && currentData && (
+              <div className="rx-sections">
+                <section>
+                  <div className="rx-section-label">Nghĩa</div>
+                  <p className="rx-meaning">{currentData.meaning_vi}</p>
+                  {currentData.meaning_en_short && (
+                    <p className="rx-meaning-en">{currentData.meaning_en_short}</p>
+                  )}
+                </section>
+
+                {currentData.synonyms && currentData.synonyms.length > 0 && (
+                  <section>
+                    <div className="rx-section-label">Từ đồng nghĩa</div>
+                    <div className="rx-chips">
+                      {currentData.synonyms.map((s, i) => (
+                        <span className="rx-chip" key={i}>{s}</span>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                <section>
+                  <div className="rx-section-label">Ví dụ</div>
+                  <div className="rx-example-row">
+                    <p className="rx-example-en">{currentData.example_en}</p>
+                    <button className="rx-speak-btn-sm" onClick={() => speak(currentData.example_en)}>
+                      <Volume2 size={13} />
+                    </button>
+                  </div>
+                  <p className="rx-example-vi">{currentData.example_vi}</p>
+                </section>
+
+                <section>
+                  <div className="rx-section-label">Trong bài đọc</div>
+                  <div className="rx-context-row">
+                    <p className="rx-context-en">{highlightWordInSentence(selected.sentence, selected.word)}</p>
+                    <button className="rx-speak-btn-sm" onClick={() => speak(selected.sentence)}>
+                      <Volume2 size={13} />
+                    </button>
+                  </div>
+                  <p className="rx-context-vi">{currentData.sentence_translation_vi}</p>
+                </section>
+
+                {currentData.grammar_note_vi && (
+                  <section>
+                    <div className="rx-section-label">Ghi chú ngữ pháp</div>
+                    <p className="rx-grammar">{currentData.grammar_note_vi}</p>
+                  </section>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------
+   STYLES
+--------------------------------------------------------- */
+const CSS = `
+:root{
+  --abyss:#0B1C24;
+  --panel:#0F2733;
+  --page:#F5EFE0;
+  --page-edge:#E9E0C9;
+  --ink:#20302A;
+  --ink-soft:#5A6560;
+  --coral:#FF5A3C;
+  --coral-deep:#D9432A;
+  --kelp:#3E7C6B;
+}
+*{box-sizing:border-box;}
+.rx-root{
+  width:100%;
+  height:100vh;
+  min-height:600px;
+  background:var(--abyss);
+  display:flex;
+  flex-direction:column;
+  font-family:'Source Serif 4', Georgia, serif;
+  color:var(--page);
+  overflow:hidden;
+  position:relative;
+}
+.rx-header{
+  background:linear-gradient(180deg, var(--panel), var(--abyss));
+  border-bottom:1px solid rgba(245,239,224,0.08);
+  padding:14px 16px 0 16px;
+  flex-shrink:0;
+}
+.rx-header-top{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+.rx-brand-mark{color:var(--coral); font-size:20px; line-height:1;}
+.rx-brand{font-family:'Space Mono', monospace; font-size:11px; letter-spacing:0.14em; color:var(--page);}
+.rx-brand-sub{font-family:'Space Mono', monospace; font-size:10px; color:rgba(245,239,224,0.5); margin-top:2px;}
+.rx-tabs{display:flex; gap:8px; overflow-x:auto; padding-bottom:12px; -webkit-overflow-scrolling:touch;}
+.rx-tabs::-webkit-scrollbar{display:none;}
+.rx-tab{
+  flex-shrink:0;
+  display:flex; flex-direction:column; align-items:flex-start; gap:2px;
+  background:rgba(245,239,224,0.04);
+  border:1px solid rgba(245,239,224,0.12);
+  border-radius:10px;
+  padding:7px 12px;
+  cursor:pointer;
+  transition:all 0.2s ease;
+  color:var(--page);
+}
+.rx-tab-tag{font-family:'Space Mono', monospace; font-size:9px; letter-spacing:0.1em; color:var(--coral); opacity:0.85;}
+.rx-tab-title{font-family:'Fraunces', serif; font-size:12.5px; max-width:120px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.rx-tab-active{background:rgba(255,90,60,0.14); border-color:var(--coral);}
+.rx-tab-active .rx-tab-tag{opacity:1;}
+
+.rx-scroll{flex:1; overflow-y:auto; padding:16px; -webkit-overflow-scrolling:touch;}
+.rx-page{
+  background:var(--page);
+  color:var(--ink);
+  border-radius:14px;
+  padding:26px 20px 46px 20px;
+  max-width:640px;
+  margin:0 auto;
+  box-shadow:0 12px 34px rgba(0,0,0,0.35);
+  border:1px solid var(--page-edge);
+  position:relative;
+}
+.rx-title{
+  font-family:'Fraunces', serif;
+  font-weight:700;
+  font-size:26px;
+  line-height:1.15;
+  margin:0 0 6px 0;
+  color:var(--ink);
+}
+.rx-subtitle{
+  font-style:italic;
+  color:var(--ink-soft);
+  font-size:14.5px;
+  margin:0 0 14px 0;
+}
+.rx-depth-rule{
+  font-family:'Space Mono', monospace;
+  font-size:10px;
+  letter-spacing:0.12em;
+  color:var(--coral-deep);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:20px;
+}
+.rx-depth-rule span{flex:1; height:1px; background:var(--coral-deep); opacity:0.35;}
+
+.rx-para{
+  font-size:16px;
+  line-height:1.8;
+  margin:0 0 18px 0;
+  text-align:left;
+  white-space:pre-wrap;
+}
+.rx-label{
+  font-family:'Fraunces', serif;
+  font-weight:700;
+  color:var(--coral-deep);
+  border:1.5px solid var(--coral-deep);
+  border-radius:50%;
+  width:22px; height:22px;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:12px;
+  margin-right:8px;
+  vertical-align:middle;
+  transform:translateY(-2px);
+}
+.rx-word{
+  cursor:pointer;
+  border-bottom:1.5px dotted rgba(62,124,107,0.55);
+  transition:background 0.15s ease, color 0.15s ease;
+  border-radius:3px;
+  padding:0 1px;
+}
+.rx-word:hover{background:rgba(62,124,107,0.14);}
+.rx-word-active{background:var(--coral); color:#fff; border-bottom-color:var(--coral);}
+
+.rx-mark{background:rgba(255,90,60,0.28); color:inherit; padding:0 1px; border-radius:3px;}
+
+.rx-scrim{
+  position:absolute; inset:0;
+  background:rgba(4,10,13,0.55);
+  z-index:10;
+}
+.rx-sheet{
+  position:absolute;
+  left:0; right:0; bottom:0;
+  max-height:78%;
+  background:var(--page);
+  color:var(--ink);
+  border-radius:20px 20px 0 0;
+  box-shadow:0 -12px 40px rgba(0,0,0,0.5);
+  transform:translateY(100%);
+  transition:transform 0.32s cubic-bezier(.32,.72,0,1);
+  z-index:20;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.rx-sheet-open{transform:translateY(0);}
+.rx-sheet-handle{
+  width:38px; height:4px; border-radius:2px;
+  background:var(--page-edge);
+  margin:10px auto 0 auto;
+  flex-shrink:0;
+}
+.rx-sheet-close{
+  position:absolute; top:10px; right:12px;
+  background:rgba(32,48,42,0.08);
+  border:none; border-radius:50%;
+  width:30px; height:30px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--ink);
+}
+.rx-sheet-body{
+  overflow-y:auto;
+  padding:14px 20px 28px 20px;
+}
+.rx-sheet-headword{
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px;
+  margin-bottom:14px;
+  padding-bottom:14px;
+  border-bottom:1px solid var(--page-edge);
+}
+.rx-sheet-headword h2{
+  font-family:'Fraunces', serif;
+  font-weight:700;
+  font-size:26px;
+  margin:0;
+  color:var(--ink);
+}
+.rx-speak-btn{
+  background:var(--kelp); color:#fff; border:none;
+  width:30px; height:30px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+}
+.rx-ipa{font-family:'Space Mono', monospace; font-size:13px; color:var(--coral-deep);}
+.rx-pos{
+  font-family:'Space Mono', monospace; font-size:10.5px;
+  background:rgba(62,124,107,0.14); color:var(--kelp);
+  padding:3px 9px; border-radius:999px; letter-spacing:0.03em;
+}
+
+.rx-loading{display:flex; align-items:center; gap:6px; padding:24px 0; font-family:'Space Mono', monospace; font-size:12px; color:var(--ink-soft);}
+.rx-ping{width:8px; height:8px; border-radius:50%; background:var(--coral); display:inline-block; animation:rxping 1.1s ease-in-out infinite;}
+@keyframes rxping{0%,100%{transform:scale(0.6); opacity:0.4;} 50%{transform:scale(1); opacity:1;}}
+.rx-loading-text{margin-left:6px;}
+
+.rx-error{padding:18px 0; color:var(--coral-deep); font-size:13.5px;}
+.rx-retry{
+  margin-top:8px; display:inline-flex; align-items:center; gap:6px;
+  background:var(--coral); color:#fff; border:none; border-radius:8px;
+  padding:8px 14px; font-family:'Space Mono', monospace; font-size:12px; cursor:pointer;
+}
+
+.rx-sections section{margin-bottom:18px;}
+.rx-section-label{
+  font-family:'Space Mono', monospace; font-size:10.5px; letter-spacing:0.12em;
+  color:var(--kelp); text-transform:uppercase; margin-bottom:6px;
+}
+.rx-meaning{font-size:16.5px; font-weight:600; margin:0 0 2px 0;}
+.rx-meaning-en{font-size:13px; color:var(--ink-soft); font-style:italic; margin:0;}
+.rx-chips{display:flex; flex-wrap:wrap; gap:7px;}
+.rx-chip{
+  background:rgba(255,90,60,0.1); color:var(--coral-deep);
+  border:1px solid rgba(255,90,60,0.3);
+  padding:4px 11px; border-radius:999px; font-size:13px;
+}
+.rx-example-row, .rx-context-row{display:flex; align-items:flex-start; gap:8px;}
+.rx-example-en{font-style:italic; font-size:14.5px; margin:0; flex:1;}
+.rx-example-vi{font-size:13.5px; color:var(--ink-soft); margin:4px 0 0 0;}
+.rx-context-en{font-size:14.5px; margin:0; flex:1; line-height:1.6;}
+.rx-context-vi{font-size:13.5px; color:var(--ink-soft); margin:6px 0 0 0;}
+.rx-speak-btn-sm{
+  flex-shrink:0; background:rgba(62,124,107,0.14); color:var(--kelp); border:none;
+  width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer;
+}
+.rx-grammar{font-size:14px; line-height:1.65; margin:0; color:var(--ink);}
+
+@media (min-width:720px){
+  .rx-sheet{left:50%; transform:translate(-50%,100%); max-width:520px; border-radius:20px; bottom:24px; max-height:70%;}
+  .rx-sheet-open{transform:translate(-50%,0);}
+}
+`;
